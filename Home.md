@@ -44,3 +44,29 @@ Remove old stuff - only things that are exited, will not affect running pods
 ```
 podman rm -a
 ```
+
+# Managing service with systemd
+
+Service unit file at /etc/systemd/system/vat.service
+
+```
+[Unit]
+Description=Vatinator server container
+Wants=syslog.service
+
+[Service]
+Restart=always
+ExecStart=/usr/bin/podman run --pod vat -v /var/vat:/var/vat -v /etc/vat:/etc/vat -v /root:/root server:latest
+ExecStop=/usr/bin/podman stop -t 45 $(podman ps --format "{{.Image}} {{.Names}}" | grep server:latest | cut -d ' ' -f 2)
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Then
+
+```
+systemctl daemon-reload
+systemctl enable vat.service
+systemctl start vat.service
+```
