@@ -70,3 +70,28 @@ systemctl daemon-reload
 systemctl enable vat.service
 systemctl start vat.service
 ```
+
+## Backup Timers
+
+backup.service
+```
+[Unit]
+Description=Backs up the vat database
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/backup-db
+```
+
+backup.timer
+```
+[Unit]
+Description=Runs daily db backups
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+
+[Install]
+WantedBy=timers.target
+```
+Then enable and start `backup.timer`.
